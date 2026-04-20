@@ -1,215 +1,145 @@
 <template>
   <div class="process-inspection-container">
-    <t-layout class="full-height">
-      <!-- 侧边栏 -->
-      <t-aside class="sidebar">
-        <div class="logo">
-          <t-icon name="app" size="32px" class="logo-icon" />
-          <h2>数据录入</h2>
+    <div class="page-header">
+      <div class="header-title">
+        <div class="title-row">
+          <div class="title-icon process">
+            <t-icon name="setting" size="24px" />
+          </div>
+          <div class="title-content">
+            <h1>工程检查</h1>
+            <p class="header-subtitle">工序巡检任务列表</p>
+          </div>
         </div>
-        <t-menu v-model="activeMenu" class="menu">
-          <t-menu-item value="receiving" @click="navigateTo('/receiving-inspection')">
-            <template #icon>
-              <t-icon name="login" />
-            </template>
-            受入检查
-          </t-menu-item>
-          <t-menu-item value="process" @click="navigateTo('/process-inspection')">
-            <template #icon>
-              <t-icon name="setting" />
-            </template>
-            工程检查
-          </t-menu-item>
-          <t-menu-item value="shipping" @click="navigateTo('/shipping-inspection')">
-            <template #icon>
-              <t-icon name="logout" />
-            </template>
-            出货检查
-          </t-menu-item>
-        </t-menu>
-      </t-aside>
+      </div>
+    </div>
 
-      <!-- 主内容区 -->
-      <t-content class="content">
-        <div class="header">
-          <div class="header-left">
-            <t-icon name="construct" size="24px" class="header-icon" />
-            <h1>工程检查任务列表</h1>
-          </div>
-          <t-button theme="default" variant="outline" size="large" @click="handleBack" class="logout-btn">
-            <template #icon><t-icon name="logout" /></template>
-            退出登录
-          </t-button>
+    <div class="empty-state">
+      <div class="empty-icon-wrapper">
+        <t-icon name="construction" size="80px" class="empty-icon" />
+      </div>
+      <h2 class="empty-title">工程检查模块</h2>
+      <p class="empty-description">该模块正在开发中...</p>
+      <div class="empty-features">
+        <div class="feature-item">
+          <t-icon name="check-circle" />
+          <span>工序巡检</span>
         </div>
-
-        <div class="empty-state">
-          <div class="empty-icon-wrapper">
-            <t-icon name="construction" size="80px" class="empty-icon" />
-          </div>
-          <h2 class="empty-title">工程检查模块</h2>
-          <p class="empty-description">该模块正在开发中...</p>
-          <div class="empty-features">
-            <div class="feature-item">
-              <t-icon name="check-circle" />
-              <span>工序巡检</span>
-            </div>
-            <div class="feature-item">
-              <t-icon name="check-circle" />
-              <span>质量管控</span>
-            </div>
-            <div class="feature-item">
-              <t-icon name="check-circle" />
-              <span>数据统计</span>
-            </div>
-          </div>
+        <div class="feature-item">
+          <t-icon name="check-circle" />
+          <span>质量管控</span>
         </div>
-      </t-content>
-    </t-layout>
+        <div class="feature-item">
+          <t-icon name="check-circle" />
+          <span>数据统计</span>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
-import { useRouter } from 'vue-router'
-
-const router = useRouter()
-const activeMenu = ref('process')
-
-const navigateTo = (path: string) => {
-  router.push(path)
-}
-
-const handleBack = () => {
-  router.push('/login')
-}
 </script>
 
 <style scoped>
 .process-inspection-container {
-  min-height: 100vh;
-  background: var(--bg-page);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-page, #f5f7fa);
+  padding: 16px;
+  overflow-y: auto;
 }
 
-.full-height {
-  min-height: 100vh;
-  overflow: hidden;
+/* ========== 页面头部 ========== */
+.page-header {
+  margin-bottom: 20px;
 }
 
-.sidebar {
-  width: var(--sidebar-width);
-  background: var(--bg-sidebar);
-  flex-shrink: 0;
-  border-right: 1px solid var(--border-color);
+.header-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
 }
 
-.logo {
-  height: var(--header-height);
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.title-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-md);
-  border-bottom: 1px solid var(--border-color);
-  padding: 0 var(--space-lg);
+  color: white;
+  box-shadow: 0 4px 16px rgba(114, 46, 209, 0.3);
 }
 
-.logo-icon {
-  color: var(--status-primary);
+.title-icon.process {
+  background: linear-gradient(135deg, #722ed1 0%, #5318b2 100%);
 }
 
-.logo h2 {
-  font-size: var(--font-size-xl);
-  font-weight: 600;
-  color: var(--text-primary);
+.title-content h1 {
+  margin: 0 0 4px 0;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text-primary, #1a365d);
+}
+
+.header-subtitle {
   margin: 0;
+  font-size: 14px;
+  color: var(--text-secondary, #666);
 }
 
-.menu {
-  border-right: none;
-  padding: var(--space-md) 0;
-}
-
-.content {
-  display: flex;
-  flex-direction: column;
-  background: var(--bg-page);
-  padding: var(--space-xl);
-}
-
-.header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: var(--space-xl);
-  background: var(--bg-white);
-  padding: var(--space-lg) var(--space-xl);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-card);
-}
-
-.header-left {
-  display: flex;
-  align-items: center;
-  gap: var(--space-md);
-}
-
-.header-icon {
-  color: var(--status-primary);
-}
-
-.header h1 {
-  margin: 0;
-  font-size: var(--font-size-2xl);
-  font-weight: 600;
-  color: var(--text-primary);
-}
-
-.logout-btn {
-  height: var(--touch-target);
-}
-
+/* ========== 空状态 ========== */
 .empty-state {
   flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: var(--bg-white);
-  border-radius: var(--radius-xl);
-  padding: var(--space-3xl);
-  box-shadow: var(--shadow-card);
+  background: var(--bg-white, #fff);
+  border-radius: 20px;
+  padding: 48px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
 }
 
 .empty-icon-wrapper {
-  width: 160px;
-  height: 160px;
+  width: 140px;
+  height: 140px;
   border-radius: 50%;
-  background: var(--status-primary-bg);
+  background: linear-gradient(135deg, #f9f0ff 0%, #e8d5ff 100%);
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: var(--space-xl);
+  margin-bottom: 24px;
 }
 
 .empty-icon {
-  color: var(--status-primary);
+  color: #722ed1;
 }
 
 .empty-title {
-  font-size: var(--font-size-2xl);
-  font-weight: 600;
-  color: var(--text-primary);
-  margin: 0 0 var(--space-md) 0;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-primary, #1a365d);
+  margin: 0 0 12px;
 }
 
 .empty-description {
-  font-size: var(--font-size-lg);
-  color: var(--text-secondary);
-  margin: 0 0 var(--space-xl) 0;
+  font-size: 16px;
+  color: var(--text-secondary, #666);
+  margin: 0 0 28px;
 }
 
 .empty-features {
   display: flex;
-  gap: var(--space-xl);
+  gap: 16px;
   flex-wrap: wrap;
   justify-content: center;
 }
@@ -217,45 +147,40 @@ const handleBack = () => {
 .feature-item {
   display: flex;
   align-items: center;
-  gap: var(--space-sm);
-  padding: var(--space-md) var(--space-xl);
-  background: var(--bg-secondary);
-  border-radius: var(--radius-lg);
-  color: var(--text-secondary);
-  font-size: var(--font-size-md);
+  gap: 8px;
+  padding: 12px 20px;
+  background: var(--bg-secondary, #f8fafc);
+  border-radius: 12px;
+  color: var(--text-secondary, #666);
+  font-size: 14px;
 }
 
 .feature-item .t-icon {
-  color: var(--status-primary);
+  color: #722ed1;
 }
 
-/* 平板端适配 */
-@media (max-width: 900px) {
-  .sidebar {
-    width: var(--sidebar-collapsed);
+/* ========== 响应式 ========== */
+@media (max-width: 768px) {
+  .title-content h1 {
+    font-size: 20px;
   }
   
-  .logo h2 {
-    display: none;
-  }
-  
-  .header {
-    flex-direction: column;
-    gap: var(--space-lg);
-    align-items: flex-start;
-  }
-  
-  .logout-btn {
-    width: 100%;
+  .empty-state {
+    padding: 32px 20px;
   }
   
   .empty-icon-wrapper {
-    width: 120px;
-    height: 120px;
+    width: 100px;
+    height: 100px;
   }
   
   .empty-icon {
-    font-size: 60px;
+    font-size: 48px !important;
+  }
+  
+  .empty-features {
+    flex-direction: column;
+    gap: 12px;
   }
 }
 </style>

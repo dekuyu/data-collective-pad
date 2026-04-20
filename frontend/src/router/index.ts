@@ -6,7 +6,13 @@ import { useDeviceStore } from '@/stores/device'
 const routes: RouteRecordRaw[] = [
   {
     path: '/',
-    redirect: '/receiving-inspection' // 根路径重定向到受入检查页面
+    redirect: '/home' // 根路径重定向到首页
+  },
+  {
+    path: '/home',
+    name: 'Home',
+    component: () => import('@/views/HomePage.vue'),
+    meta: { requiresAuth: true }
   },
   {
     path: '/login',

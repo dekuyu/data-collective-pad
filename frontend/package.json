@@ -24,6 +24,7 @@
     "mqtt": "^5.15.0",
     "pinia": "^2.1.7",
     "tabulator-tables": "^6.2.1",
+    "tdesign-icons-vue-next": "^0.4.4",
     "tdesign-vue-next": "^1.9.2",
     "vue": "^3.4.21",
     "vue-demi": "0.14.6",

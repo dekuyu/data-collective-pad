@@ -1,150 +1,99 @@
 <template>
   <div class="receiving-inspection-container">
-    <t-layout class="full-height">
-      <!-- 侧边栏 -->
-      <t-aside class="sidebar">
-        <div class="logo">
-          <div class="logo-brand">
-            <div class="logo-icon-small">
-              <t-icon name="chart-bar" size="20px" />
-            </div>
-            <h2>数据录入</h2>
+    <div class="page-header">
+      <div class="header-title">
+        <div class="title-row">
+          <div class="title-icon receiving">
+            <t-icon name="login" size="24px" />
+          </div>
+          <div class="title-content">
+            <h1>受入检查</h1>
+            <p class="header-subtitle">入库检验任务列表</p>
           </div>
         </div>
-        <t-menu v-model="activeMenu" class="menu">
-          <t-menu-item value="receiving" @click="navigateTo('/receiving-inspection')">
-            <template #icon>
-              <t-icon name="login" />
-            </template>
-            受入检查
-          </t-menu-item>
-          <t-menu-item value="process" @click="navigateTo('/process-inspection')">
-            <template #icon>
-              <t-icon name="setting" />
-            </template>
-            工程检查
-          </t-menu-item>
-          <t-menu-item value="shipping" @click="navigateTo('/shipping-inspection')">
-            <template #icon>
-              <t-icon name="logout" />
-            </template>
-            出货检查
-          </t-menu-item>
-        </t-menu>
-        
-        <!-- 用户信息 -->
-        <div class="user-info">
-          <div class="user-avatar">
-            <t-icon name="user" size="20px" />
-          </div>
-          <div class="user-detail">
-            <span class="user-name">操作员</span>
-            <t-button theme="danger" variant="text" size="small" @click="handleBack" class="logout-btn">
-              <template #icon>
-                <t-icon name="poweroff" size="14px" />
-              </template>
-              退出
-            </t-button>
-          </div>
+        <div class="header-stats" v-if="total > 0">
+          <span class="stat-badge">
+            <t-icon name="list" size="14px" />
+            {{ total }} 个任务
+          </span>
         </div>
-      </t-aside>
+      </div>
+    </div>
 
-      <!-- 主内容区 -->
-      <t-content class="content">
-        <div class="page-header">
-          <div class="header-title">
-            <h1>受入检查任务列表</h1>
-            <p class="header-subtitle">请选择任务进行检测数据录入</p>
+    <!-- 任务卡片网格 -->
+    <div class="task-grid" v-if="taskList.length > 0">
+      <div v-for="task in taskList" :key="task.id" class="task-card" @click="goToInspection(task)">
+        <div class="task-card-header">
+          <div class="task-id">
+            <t-icon name="tag" size="16px" />
+            <span>任务 #{{ task.id }}</span>
           </div>
+          <t-tag :theme="getStatusTheme(task.lotsStatus)" size="medium" class="status-tag">
+            {{ task.statusName }}
+          </t-tag>
         </div>
 
-        <!-- 任务卡片网格 -->
-        <div class="task-grid">
-          <div
-            v-for="task in taskList"
-            :key="task.id"
-            class="task-card"
-            @click="goToInspection(task)"
-          >
-            <div class="task-card-header">
-              <div class="task-id">
-                <t-icon name="tag" size="16px" />
-                <span>任务 #{{ task.id }}</span>
-              </div>
-              <t-tag :theme="getStatusTheme(task.lotsStatus)" size="medium" class="status-tag">
-                {{ task.statusName }}
-              </t-tag>
+        <div class="task-card-body">
+          <div class="task-info-row">
+            <div class="info-icon">
+              <t-icon name="components" size="18px" />
             </div>
-            
-            <div class="task-card-body">
-              <div class="task-info-row">
-                <div class="info-icon">
-                  <t-icon name="components" size="18px" />
-                </div>
-                <div class="info-content">
-                  <span class="info-label">零件名称</span>
-                  <span class="info-value">{{ task.partsName }}</span>
-                </div>
-              </div>
-              
-              <div class="task-info-row">
-                <div class="info-icon">
-                  <t-icon name="barcode" size="18px" />
-                </div>
-                <div class="info-content">
-                  <span class="info-label">零件号</span>
-                  <span class="info-value code">{{ task.partsSn }}</span>
-                </div>
-              </div>
-              
-              <div class="task-info-row">
-                <div class="info-icon">
-                  <t-icon name="layers" size="18px" />
-                </div>
-                <div class="info-content">
-                  <span class="info-label">批次号</span>
-                  <span class="info-value">{{ task.lotsSn || '-' }}</span>
-                </div>
-              </div>
+            <div class="info-content">
+              <span class="info-label">零件名称</span>
+              <span class="info-value">{{ task.partsName }}</span>
             </div>
-            
-            <div class="task-card-footer">
-              <div class="task-meta">
-                <t-icon name="time" size="14px" />
-                <span>{{ formatDate(task.createdAt) }}</span>
-              </div>
-              <div class="task-action">
-                <span>进入录入</span>
-                <t-icon name="chevron-right" size="18px" />
-              </div>
+          </div>
+
+          <div class="task-info-row">
+            <div class="info-icon">
+              <t-icon name="barcode" size="18px" />
+            </div>
+            <div class="info-content">
+              <span class="info-label">零件号</span>
+              <span class="info-value code">{{ task.partsSn }}</span>
+            </div>
+          </div>
+
+          <div class="task-info-row">
+            <div class="info-icon">
+              <t-icon name="layers" size="18px" />
+            </div>
+            <div class="info-content">
+              <span class="info-label">批次号</span>
+              <span class="info-value">{{ task.lotsSn || '-' }}</span>
             </div>
           </div>
         </div>
 
-        <!-- 空状态 -->
-        <div v-if="!loading && taskList.length === 0" class="empty-state">
-          <div class="empty-icon">
-            <t-icon name="clipboard" size="64px" />
+        <div class="task-card-footer">
+          <div class="task-meta">
+            <t-icon name="time" size="14px" />
+            <span>{{ formatDate(task.createdAt) }}</span>
           </div>
-          <p class="empty-title">暂无待检查任务</p>
-          <p class="empty-hint">当前没有需要录入的受入检查任务</p>
+          <div class="task-action">
+            <span>进入录入</span>
+            <t-icon name="chevron-right" size="18px" />
+          </div>
         </div>
+      </div>
+    </div>
 
-        <!-- 加载状态 -->
-        <div v-if="loading" class="loading-state">
-          <t-loading size="large" text="加载任务列表..." />
-        </div>
-      </t-content>
-    </t-layout>
+    <!-- 空状态 -->
+    <div v-if="!loading && taskList.length === 0" class="empty-state">
+      <div class="empty-icon">
+        <t-icon name="clipboard" size="64px" />
+      </div>
+      <p class="empty-title">暂无待检查任务</p>
+      <p class="empty-hint">当前没有需要录入的受入检查任务</p>
+    </div>
+
+    <!-- 加载状态 -->
+    <div v-if="loading" class="loading-state">
+      <t-loading size="large" text="加载任务列表..." />
+    </div>
 
     <!-- 详情模态框 -->
-    <t-dialog
-      v-model:visible="detailVisible"
-      header="任务详情"
-      width="680px"
-      :footer="false"
-      class="detail-dialog"
-    >
+    <t-dialog v-model:visible="detailVisible" header="任务详情" width="680px" :footer="false" class="detail-dialog">
       <div v-if="currentTask" class="detail-content">
         <t-descriptions :column="2" bordered class="detail-descriptions">
           <t-descriptions-item label="任务ID">
@@ -183,7 +132,7 @@
             {{ currentTask.createdAt }}
           </t-descriptions-item>
         </t-descriptions>
-        
+
         <div class="detail-actions">
           <t-button theme="default" variant="outline" @click="detailVisible = false" size="large">
             关闭
@@ -205,10 +154,8 @@ import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import request from '@/utils/request'
 import { MessagePlugin } from 'tdesign-vue-next'
-import { logout as apiLogout } from '@/api/index'
 
 const router = useRouter()
-const activeMenu = ref('receiving')
 
 interface LotsListReq {
   page: number
@@ -278,19 +225,6 @@ const formatDate = (dateStr: string) => {
   })
 }
 
-const navigateTo = (path: string) => {
-  router.push(path)
-}
-
-const handleBack = async () => {
-  try {
-    await apiLogout()
-  } catch (_) {}
-  localStorage.removeItem('token')
-  MessagePlugin.success('已退出登录')
-  router.push('/login')
-}
-
 const showTaskDetail = (task: LotItem) => {
   currentTask.value = task
   detailVisible.value = true
@@ -335,146 +269,101 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.full-height {
-  height: 100vh;
-  overflow: hidden;
-}
-
-/* ========== 侧边栏 ========== */
-.sidebar {
-  width: 240px;
-  background: #ffffff;
-  flex-shrink: 0;
-  border-right: 1px solid #e2e8f0;
+.receiving-inspection-container {
+  height: 100%;
   display: flex;
   flex-direction: column;
+  background: var(--bg-page, #f5f7fa);
+  padding: 16px;
+  overflow-y: auto;
 }
 
-.logo {
-  height: 80px;
+/* ========== 页面头部 ========== */
+.page-header {
+  margin-bottom: 20px;
+}
+
+.header-title {
   display: flex;
-  align-items: center;
-  padding: 0 20px;
-  border-bottom: 1px solid #e2e8f0;
-  flex-shrink: 0;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
 }
 
-.logo-brand {
+.title-row {
   display: flex;
   align-items: center;
   gap: 14px;
 }
 
-.logo-icon-small {
-  width: 40px;
-  height: 40px;
-  background: linear-gradient(135deg, #1a365d 0%, #2c5282 100%);
-  border-radius: 10px;
+.title-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #ffffff;
+  color: white;
+  box-shadow: 0 4px 16px rgba(24, 144, 255, 0.3);
 }
 
-.logo h2 {
-  font-size: 17px;
+.title-icon.receiving {
+  background: linear-gradient(135deg, #1890ff 0%, #096dd9 100%);
+}
+
+.title-content h1 {
+  margin: 0 0 4px 0;
+  font-size: 24px;
   font-weight: 700;
-  color: #1a202c;
-  margin: 0;
-}
-
-.menu {
-  flex: 1;
-  border: none !important;
-  padding: 16px 12px;
-  overflow-y: auto;
-}
-
-.user-info {
-  padding: 16px 20px;
-  border-top: 1px solid #e2e8f0;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.user-avatar {
-  width: 44px;
-  height: 44px;
-  background: linear-gradient(135deg, #edf2f7 0%, #e2e8f0 100%);
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #718096;
-}
-
-.user-detail {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.user-name {
-  font-size: 14px;
-  font-weight: 600;
-  color: #1a202c;
-}
-
-.logout-btn {
-  font-size: 12px !important;
-  padding: 0 !important;
-  height: auto !important;
-}
-
-/* ========== 主内容区 ========== */
-.content {
-  display: flex;
-  flex-direction: column;
-  background: #f0f4f8;
-  padding: 24px;
-  overflow-y: auto;
-}
-
-.page-header {
-  margin-bottom: 24px;
-}
-
-.header-title h1 {
-  margin: 0 0 8px 0;
-  font-size: 26px;
-  font-weight: 700;
-  color: #1a202c;
+  color: var(--text-primary, #1a365d);
 }
 
 .header-subtitle {
   margin: 0;
-  font-size: 15px;
-  color: #718096;
+  font-size: 14px;
+  color: var(--text-secondary, #666);
+}
+
+.header-stats {
+  flex-shrink: 0;
+}
+
+.stat-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  background: var(--bg-white, #fff);
+  border-radius: 20px;
+  font-size: 13px;
+  color: var(--text-secondary, #666);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
 }
 
 /* ========== 任务卡片网格 ========== */
 .task-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 20px;
+  gap: 16px;
+  flex: 1;
 }
 
 .task-card {
-  background: #ffffff;
+  background: var(--bg-white, #fff);
   border-radius: 16px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
   cursor: pointer;
   transition: all 0.25s ease;
   overflow: hidden;
   border: 2px solid transparent;
+  display: flex;
+  flex-direction: column;
 }
 
 .task-card:hover {
   transform: translateY(-4px);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
-  border-color: #1a365d;
+  border-color: rgba(24, 144, 255, 0.3);
 }
 
 .task-card:active {
@@ -486,8 +375,8 @@ onMounted(() => {
   justify-content: space-between;
   align-items: center;
   padding: 16px 20px;
-  background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
-  border-bottom: 1px solid #e2e8f0;
+  background: linear-gradient(135deg, #f8fafc 0%, #edf2f7 100%);
+  border-bottom: 1px solid var(--border-color, #e2e8f0);
 }
 
 .task-id {
@@ -496,11 +385,11 @@ onMounted(() => {
   gap: 8px;
   font-size: 14px;
   font-weight: 600;
-  color: #4a5568;
+  color: var(--text-secondary, #666);
 }
 
 .task-id .t-icon {
-  color: #718096;
+  color: var(--text-hint, #999);
 }
 
 .status-tag {
@@ -509,6 +398,7 @@ onMounted(() => {
 
 .task-card-body {
   padding: 20px;
+  flex: 1;
 }
 
 .task-info-row {
@@ -530,7 +420,7 @@ onMounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #1a365d;
+  color: #1890ff;
   flex-shrink: 0;
 }
 
@@ -544,14 +434,14 @@ onMounted(() => {
 
 .info-label {
   font-size: 12px;
-  color: #718096;
+  color: var(--text-hint, #999);
   font-weight: 500;
 }
 
 .info-value {
   font-size: 15px;
   font-weight: 600;
-  color: #1a202c;
+  color: var(--text-primary, #1a365d);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -569,7 +459,7 @@ onMounted(() => {
   align-items: center;
   padding: 14px 20px;
   background: #fafbfc;
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid var(--border-color, #e2e8f0);
 }
 
 .task-meta {
@@ -577,7 +467,7 @@ onMounted(() => {
   align-items: center;
   gap: 6px;
   font-size: 13px;
-  color: #a0aec0;
+  color: var(--text-hint, #999);
 }
 
 .task-action {
@@ -586,7 +476,7 @@ onMounted(() => {
   gap: 6px;
   font-size: 14px;
   font-weight: 600;
-  color: #1a365d;
+  color: #1890ff;
   transition: gap 0.2s ease;
 }
 
@@ -603,6 +493,7 @@ onMounted(() => {
   justify-content: center;
   padding: 80px 0;
   text-align: center;
+  flex: 1;
 }
 
 .empty-icon {
@@ -623,13 +514,13 @@ onMounted(() => {
 .empty-title {
   font-size: 20px;
   font-weight: 700;
-  color: #4a5568;
+  color: var(--text-secondary, #666);
   margin: 0 0 8px;
 }
 
 .empty-hint {
   font-size: 15px;
-  color: #a0aec0;
+  color: var(--text-hint, #999);
   margin: 0;
 }
 
@@ -644,7 +535,7 @@ onMounted(() => {
 
 .desc-value {
   font-weight: 600;
-  color: #1a202c;
+  color: var(--text-primary, #1a365d);
 }
 
 .desc-value.code {
@@ -661,7 +552,7 @@ onMounted(() => {
   justify-content: flex-end;
   gap: 16px;
   padding-top: 20px;
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid var(--border-color, #e2e8f0);
 }
 
 .enter-btn {
@@ -670,138 +561,29 @@ onMounted(() => {
   font-size: 16px !important;
   font-weight: 600 !important;
   border-radius: 12px !important;
-  background: linear-gradient(135deg, #1a365d 0%, #2c5282 100%) !important;
+  background: linear-gradient(135deg, #1890ff 0%, #096dd9 100%) !important;
   border: none !important;
-  box-shadow: 0 4px 16px rgba(26, 54, 93, 0.3) !important;
+  box-shadow: 0 4px 16px rgba(24, 144, 255, 0.3) !important;
 }
 
 .enter-btn:hover {
-  box-shadow: 0 6px 24px rgba(26, 54, 93, 0.4) !important;
+  box-shadow: 0 6px 24px rgba(24, 144, 255, 0.4) !important;
 }
 
 /* ========== 响应式 ========== */
-@media screen and (max-width: 1200px) {
-  .sidebar {
-    width: 200px;
-  }
-
-  .task-grid {
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 16px;
-  }
-}
-
-@media screen and (max-width: 992px) {
-  .sidebar {
-    width: 72px;
-  }
-
-  .logo-brand h2,
-  .menu :deep(.t-menu__item-text),
-  .user-detail {
-    display: none;
-  }
-
-  .logo {
-    justify-content: center;
-    padding: 0;
-  }
-
-  .menu :deep(.t-menu__item) {
-    justify-content: center;
-    padding: 0 !important;
-  }
-
-  .menu :deep(.t-menu__item .t-icon) {
-    margin: 0 !important;
-  }
-
-  .user-info {
-    justify-content: center;
-    padding: 16px;
-  }
-
-  .task-grid {
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  }
-}
-
 @media screen and (max-width: 768px) {
-  .sidebar {
-    position: absolute;
-    z-index: 1000;
-    height: 100%;
-    transform: translateX(-100%);
-    width: 260px !important;
-    box-shadow: 4px 0 20px rgba(0, 0, 0, 0.15);
-    transition: transform 0.3s ease;
-  }
-
-  .sidebar:not(.collapsed) {
-    transform: translateX(0);
-  }
-
-  .content {
-    padding: 16px;
-  }
-
-  .header-title h1 {
-    font-size: 22px;
-  }
-
   .task-grid {
     grid-template-columns: 1fr;
     gap: 14px;
   }
 
-  .task-card-header {
-    padding: 14px 16px;
-  }
-
-  .task-card-body {
-    padding: 16px;
-  }
-
-  .task-card-footer {
-    padding: 12px 16px;
-  }
-}
-
-@media screen and (max-height: 600px) and (orientation: landscape) {
-  .sidebar {
-    width: 60px !important;
-  }
-
-  .logo-brand,
-  .menu :deep(.t-menu__item-text),
-  .user-detail {
-    display: none;
-  }
-
-  .logo {
-    justify-content: center;
-  }
-
-  .user-info {
-    justify-content: center;
-    padding: 12px;
-  }
-
-  .content {
-    padding: 12px;
-  }
-
-  .page-header {
-    margin-bottom: 16px;
-  }
-
-  .header-title h1 {
-    font-size: 18px;
-  }
-
-  .task-grid {
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  .header-title {
+    flex-direction: column;
     gap: 12px;
+  }
+
+  .title-content h1 {
+    font-size: 20px;
   }
 }
 </style>
