@@ -23,7 +23,7 @@ const routes: RouteRecordRaw[] = [
     path: '/inspection-new',
     name: 'InspectionNew',
     component: () => import('@/views/InspectionGridNew.vue'), // 检测录入页面（新版）
-    meta: { requiresAuth: true } // 需要登录认证
+    meta: { requiresAuth: true, hideTabBar: true } // 需要登录认证，隐藏TabBar
   },
   {
     path: '/receiving-inspection',

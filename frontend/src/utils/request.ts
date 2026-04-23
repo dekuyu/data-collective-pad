@@ -12,7 +12,8 @@ export const getBaseURL = (): string => {
   console.log('savedUrl--', savedUrl)
 
   // 在开发环境中，使用相对路径，通过 Vite 代理解决跨域问题
-  if (import.meta.env.DEV) {
+  // @ts-ignore
+  if (import.meta.env?.DEV) {
     // 总是使用 Vite 代理，不管是否设置了服务器地址
     console.log('[DEV] 使用 Vite 代理模式')
     return ''

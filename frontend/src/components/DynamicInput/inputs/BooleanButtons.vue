@@ -31,11 +31,17 @@ const handleSelect = (val: string) => {
 }
 
 const handleTouchStart = (e: TouchEvent) => {
-  e.currentTarget.classList.add('touch-active')
+  const target = e.target as HTMLElement
+  if (target) {
+    target.classList.add('touch-active')
+  }
 }
 
 const handleTouchEnd = (e: TouchEvent) => {
-  e.currentTarget.classList.remove('touch-active')
+  const target = e.target as HTMLElement
+  if (target) {
+    target.classList.remove('touch-active')
+  }
 }
 
 const getIconName = (icon: string): string => {

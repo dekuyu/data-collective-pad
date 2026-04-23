@@ -7,7 +7,7 @@
     
     <!-- 带 TabBar 的主布局 -->
     <div v-else class="main-layout">
-      <div class="main-content">
+      <div :class="['main-content', { 'hide-tabbar': hideTabBar }]">
         <router-view v-slot="{ Component }">
           <transition name="fade" mode="out-in">
             <component :is="Component" />
@@ -16,7 +16,7 @@
       </div>
       
       <!-- 悬浮 TabBar 容器 -->
-      <div class="tabbar-container">
+      <div v-if="!hideTabBar" class="tabbar-container">
         <!-- 底部 TabBar -->
         <div class="tabbar">
           <!-- 粒子效果 -->
@@ -99,7 +99,7 @@ import { ref, computed, watch, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useDeviceStore } from '@/stores/device'
 import { useDatabase } from './composables/useDatabase'
-import { MessagePlugin } from 'tdesign-vue-next'
+import { DialogPlugin } from 'tdesign-vue-next'
 
 const router = useRouter()
 const route = useRoute()
@@ -125,8 +125,19 @@ const isLoginPage = computed(() => {
   return route.path === '/login'
 })
 
+// 判断是否隐藏 TabBar
+const hideTabBar = computed(() => {
+  return route.meta.hideTabBar === true
+})
+
 // 当前用户信息
-const currentUser = computed(() => deviceStore.user)
+const currentUser = computed(() => {
+  const user = deviceStore.user
+  return user ? {
+    ...user,
+    role: (user as any).role || '操作员'
+  } : null
+})
 
 // Tab 点击处理
 const handleTabClick = (path: string) => {
@@ -146,21 +157,22 @@ const closeUserMenu = () => {
 }
 
 // 退出登录
-const handleLogout = async () => {
+const handleLogout = () => {
   closeUserMenu()
-  try {
-    await MessagePlugin.confirm({
-      content: '确定要退出登录吗？',
-      title: '退出登录',
-      confirmBtn: { content: '确定', variant: 'base' },
-      cancelBtn: { content: '取消', variant: 'outline' },
-      theme: 'warning'
-    })
-    deviceStore.logout()
-    router.replace('/login')
-  } catch {
-    // 用户取消
-  }
+  const dialog = DialogPlugin.confirm({
+    header: '退出登录',
+    body: '确定要退出登录吗？',
+    confirmBtn: '确认',
+    cancelBtn: '取消',
+    onConfirm: () => {
+      dialog.destroy()
+      deviceStore.logout()
+      router.replace('/login')
+    },
+    onCancel: () => {
+      dialog.destroy()
+    }
+  })
 }
 
 // 监听路由变化
@@ -222,6 +234,11 @@ html, body, #app {
   flex-direction: column;
   /* 内容区底部留出TabBar空间 */
   padding-bottom: 90px;
+}
+
+/* 隐藏TabBar时的内容区域样式 */
+.main-content.hide-tabbar {
+  padding-bottom: 0;
 }
 
 /* ========== TabBar 容器 - 悬浮卡片毛玻璃效果 ========== */
@@ -632,10 +649,10 @@ html, body, #app {
 
 /* 模态框关闭图标 */
 .t-dialog__close-btn {
-  font-size: 24px !important;
-  width: 48px !important;
-  height: 48px !important;
-  line-height: 48px !important;
+  font-size: 32px !important;
+  width: 56px !important;
+  height: 56px !important;
+  line-height: 56px !important;
   right: 16px !important;
   top: 16px !important;
   border-radius: 50% !important;
@@ -647,9 +664,9 @@ html, body, #app {
 }
 
 .t-dialog__close-btn .t-icon {
-  font-size: 24px !important;
-  width: 24px !important;
-  height: 24px !important;
+  font-size: 32px !important;
+  width: 32px !important;
+  height: 32px !important;
 }
 
 /* 弹窗标题 */

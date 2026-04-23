@@ -39,7 +39,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, onUnmounted, computed } from 'vue'
+import { ref, watch, onUnmounted } from 'vue'
 import request from '@/utils/request'
 
 const props = defineProps<{
@@ -58,9 +58,6 @@ interface DisplayImage {
 const displayImages = ref<DisplayImage[]>([])
 const loadedUrls = new Map<string, string>()
 
-// 只显示前6张
-const visibleImages = computed(() => props.images.slice(0, 6))
-
 // 获取图片 blob URL
 const loadImage = async (url: string): Promise<string> => {
   // 已经加载过
@@ -75,7 +72,8 @@ const loadImage = async (url: string): Promise<string> => {
     })
     
     // 创建 blob URL
-    const blobUrl = URL.createObjectURL(response as Blob)
+    const blob = response.data as Blob
+    const blobUrl = URL.createObjectURL(blob)
     loadedUrls.set(url, blobUrl)
     return blobUrl
   } catch (error) {

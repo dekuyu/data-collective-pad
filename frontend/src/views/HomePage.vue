@@ -12,7 +12,7 @@
         <!-- 总体进度 -->
         <div class="stats-card total-card" @click="navigateTo('/receiving-inspection')">
           <div class="stats-card-header">
-            <t-icon name="list" size="28px" class="card-icon total" />
+            <t-icon name="list" size="28px" style="color: #1a365d; background: white; padding: 6px; border-radius: 8px;" />
             <span class="card-label">今日任务</span>
           </div>
           <div class="stats-number">{{ stats.total }}</div>
@@ -149,122 +149,26 @@
 
           <div class="tool-card" :class="{ syncing: isSyncing }" @click="handleSync">
             <div class="tool-icon-wrapper">
-              <t-icon :name="isSyncing ? 'loading' : 'sync'" size="28px" :class="{ spinning: isSyncing }" />
+              <t-icon :name="isSyncing ? 'loading' : 'refresh'" size="28px" :class="{ spinning: isSyncing }" />
             </div>
             <span class="tool-name">{{ isSyncing ? '同步中...' : '离线同步' }}</span>
           </div>
         </div>
       </div>
     </div>
-
-    <!-- 底部辅助信息 -->
-    <div class="footer-section">
-      <!-- 用户信息 -->
-      <div class="user-info" @click="handleUserInfo">
-        <t-avatar size="small" :icon="() => h(UserIcon)" />
-        <div class="user-details">
-          <span class="user-role">{{ userRole }}</span>
-          <span class="user-name">{{ userName }}</span>
-        </div>
-        <t-icon name="chevron-right" size="20px" class="arrow-icon" />
-      </div>
-
-      <!-- 系统状态 -->
-      <div class="system-status">
-        <div class="status-item">
-          <span class="status-dot" :class="{ online: isOnline, offline: !isOnline }"></span>
-          <span class="status-text">{{ isOnline ? '在线' : '离线' }}</span>
-        </div>
-        <div class="status-item">
-          <t-icon name="time" size="16px" />
-          <span class="status-text">同步 {{ lastSyncTime }}</span>
-        </div>
-      </div>
-
-      <!-- 帮助入口 -->
-      <div class="help-btn" @click="handleHelp">
-        <t-icon name="help-circle" size="24px" />
-      </div>
-    </div>
-
-    <!-- 用户信息弹窗 -->
-    <t-dialog
-      v-model:visible="userDialogVisible"
-      header="用户信息"
-      :close-on-overlay-click="true"
-      width="400px"
-    >
-      <div class="user-dialog-content">
-        <div class="user-info-item">
-          <span class="label">账号</span>
-          <span class="value">{{ userName }}</span>
-        </div>
-        <div class="user-info-item">
-          <span class="label">角色</span>
-          <span class="value">{{ userRole }}</span>
-        </div>
-        <div class="user-info-item">
-          <span class="label">登录时间</span>
-          <span class="value">{{ loginTime }}</span>
-        </div>
-      </div>
-      <template #footer>
-        <t-button theme="danger" variant="outline" @click="handleLogout">退出登录</t-button>
-      </template>
-    </t-dialog>
-
-    <!-- 帮助弹窗 -->
-    <t-dialog
-      v-model:visible="helpDialogVisible"
-      header="使用帮助"
-      :close-on-overlay-click="true"
-      width="500px"
-    >
-      <div class="help-content">
-        <div class="help-item">
-          <div class="help-q">如何开始录入？</div>
-          <div class="help-a">点击顶部「快捷入口」中的任意模块卡片，或使用底部 TabBar 切换到对应模块。</div>
-        </div>
-        <div class="help-item">
-          <div class="help-q">如何扫码录入？</div>
-          <div class="help-a">点击「扫码入口」卡片调用摄像头扫描设备条码，系统将自动匹配任务。</div>
-        </div>
-        <div class="help-item">
-          <div class="help-q">数据如何同步？</div>
-          <div class="help-a">系统会自动同步数据，您也可以手动点击「离线同步」确保数据上传成功。</div>
-        </div>
-        <div class="help-item">
-          <div class="help-q">遇到异常怎么办？</div>
-          <div class="help-a">记录异常项后继续完成录入，异常数据会在首页统计中显示，便于后续处理。</div>
-        </div>
-      </div>
-    </t-dialog>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted, h } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { useDeviceStore } from '@/stores/device'
 import { MessagePlugin } from 'tdesign-vue-next'
-import { UserIcon } from 'tdesign-icons-vue-next'
 
 const router = useRouter()
-const deviceStore = useDeviceStore()
 
-// 用户信息
-const userName = ref('操作员')
-const userRole = ref('录入员')
-const loginTime = ref('')
-
-// 系统状态
-const isOnline = ref(navigator.onLine)
+// 同步状态
 const isSyncing = ref(false)
 const lastSyncTime = ref('刚刚')
-
-// 弹窗状态
-const userDialogVisible = ref(false)
-const helpDialogVisible = ref(false)
 
 // 更新时间
 const lastUpdateTime = ref('')
@@ -292,33 +196,6 @@ const updateTimeDisplay = () => {
   lastUpdateTime.value = `${hours}:${minutes}`
 }
 
-// 初始化用户信息
-const initUserInfo = () => {
-  const user = deviceStore.userInfo
-  if (user) {
-    userName.value = user.name || user.username || '操作员'
-    userRole.value = user.role || '录入员'
-  }
-  
-  const loginTimestamp = localStorage.getItem('loginTime')
-  if (loginTimestamp) {
-    const date = new Date(parseInt(loginTimestamp))
-    loginTime.value = date.toLocaleString('zh-CN', {
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit'
-    })
-  } else {
-    loginTime.value = new Date().toLocaleString('zh-CN', {
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit'
-    })
-  }
-}
-
 // 加载统计数据
 const loadStats = async () => {
   // 模拟数据，实际应从API获取
@@ -336,17 +213,6 @@ const loadStats = async () => {
   } catch (error) {
     console.error('Failed to load stats:', error)
   }
-}
-
-// 网络状态监听
-const handleOnline = () => {
-  isOnline.value = true
-  MessagePlugin.success('网络已恢复')
-}
-
-const handleOffline = () => {
-  isOnline.value = false
-  MessagePlugin.warning('网络已断开')
 }
 
 // 导航
@@ -381,41 +247,11 @@ const handleSync = async () => {
   }
 }
 
-// 用户信息
-const handleUserInfo = () => {
-  userDialogVisible.value = true
-}
-
-// 帮助
-const handleHelp = () => {
-  helpDialogVisible.value = true
-}
-
-// 退出登录
-const handleLogout = () => {
-  userDialogVisible.value = false
-  localStorage.removeItem('token')
-  localStorage.removeItem('userInfo')
-  deviceStore.setLoggedIn(false)
-  router.push('/login')
-  MessagePlugin.info('已退出登录')
-}
-
 onMounted(() => {
-  initUserInfo()
   loadStats()
-  
-  // 监听网络状态
-  window.addEventListener('online', handleOnline)
-  window.addEventListener('offline', handleOffline)
   
   // 定时更新
   setInterval(updateTimeDisplay, 60000)
-})
-
-onUnmounted(() => {
-  window.removeEventListener('online', handleOnline)
-  window.removeEventListener('offline', handleOffline)
 })
 </script>
 
@@ -503,9 +339,7 @@ onUnmounted(() => {
   background: rgba(255, 255, 255, 0.2);
 }
 
-.total-card .card-icon {
-  background: rgba(255, 255, 255, 0.25);
-}
+
 
 .card-icon.receiving { color: #1890ff; background: #e6f7ff; }
 .card-icon.shipping { color: #52c41a; background: #f6ffed; }
@@ -765,155 +599,6 @@ onUnmounted(() => {
 @keyframes spin {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
-}
-
-/* ========== 底部辅助信息 ========== */
-.footer-section {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 12px 16px;
-  background: var(--bg-white, #fff);
-  border-radius: 12px;
-  margin-top: 12px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
-}
-
-.user-info {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex: 1;
-  cursor: pointer;
-  padding: 8px;
-  border-radius: 10px;
-  transition: background 0.2s ease;
-}
-
-.user-info:hover {
-  background: var(--bg-secondary, #f8fafc);
-}
-
-.user-details {
-  display: flex;
-  flex-direction: column;
-}
-
-.user-role {
-  font-size: 12px;
-  color: var(--text-hint, #999);
-}
-
-.user-name {
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--text-primary, #1a365d);
-}
-
-.arrow-icon {
-  color: var(--text-hint, #999);
-}
-
-.system-status {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  align-items: flex-end;
-}
-
-.status-item {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  color: var(--text-secondary, #666);
-}
-
-.status-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-}
-
-.status-dot.online {
-  background: #52c41a;
-  box-shadow: 0 0 6px rgba(82, 196, 26, 0.5);
-}
-
-.status-dot.offline {
-  background: #ff4d4f;
-  box-shadow: 0 0 6px rgba(255, 77, 79, 0.5);
-}
-
-.help-btn {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  background: var(--bg-secondary, #f8fafc);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  color: var(--text-secondary, #666);
-  transition: all 0.2s ease;
-}
-
-.help-btn:hover {
-  background: var(--status-primary-bg, #e6f0ff);
-  color: var(--status-primary, #1a365d);
-}
-
-/* ========== 弹窗样式 ========== */
-.user-dialog-content {
-  padding: 16px 0;
-}
-
-.user-info-item {
-  display: flex;
-  justify-content: space-between;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--border-color, #e2e8f0);
-}
-
-.user-info-item:last-child {
-  border-bottom: none;
-}
-
-.user-info-item .label {
-  color: var(--text-secondary, #666);
-  font-size: 15px;
-}
-
-.user-info-item .value {
-  color: var(--text-primary, #1a365d);
-  font-size: 15px;
-  font-weight: 500;
-}
-
-.help-content {
-  padding: 8px 0;
-}
-
-.help-item {
-  padding: 12px 0;
-  border-bottom: 1px solid var(--border-color, #e2e8f0);
-}
-
-.help-item:last-child {
-  border-bottom: none;
-}
-
-.help-q {
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--text-primary, #1a365d);
-  margin-bottom: 8px;
-}
-
-.help-a {
-  font-size: 14px;
-  color: var(--text-secondary, #666);
-  line-height: 1.6;
 }
 
 /* ========== 响应式适配 ========== */

@@ -17,7 +17,7 @@
         :class="['key-btn', key.class]"
         @click="handleKeyClick(key)"
         @touchstart.passive="handleTouchStart"
-        @touchend.passive="handleTouchEnd($event, key)"
+        @touchend.passive="handleTouchEnd"
         :disabled="isKeyDisabled()"
       >
         {{ key.label }}
@@ -132,11 +132,17 @@ const keys = [
 ]
 
 const handleTouchStart = (e: TouchEvent) => {
-  e.currentTarget.classList.add('touch-active')
+  const target = e.target as HTMLElement
+  if (target) {
+    target.classList.add('touch-active')
+  }
 }
 
-const handleTouchEnd = (e: TouchEvent, key: any) => {
-  e.currentTarget.classList.remove('touch-active')
+const handleTouchEnd = (e: TouchEvent) => {
+  const target = e.target as HTMLElement
+  if (target) {
+    target.classList.remove('touch-active')
+  }
 }
 
 const handleKeyClick = (key: any) => {

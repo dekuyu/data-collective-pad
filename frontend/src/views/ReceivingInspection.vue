@@ -1,5 +1,6 @@
 <template>
   <div class="receiving-inspection-container">
+    <!-- 固定头部 -->
     <div class="page-header">
       <div class="header-title">
         <div class="title-row">
@@ -20,6 +21,8 @@
       </div>
     </div>
 
+    <!-- 可滚动内容区域 -->
+    <div class="scrollable-content">
     <!-- 任务卡片网格 -->
     <div class="task-grid" v-if="taskList.length > 0">
       <div v-for="task in taskList" :key="task.id" class="task-card" @click="goToInspection(task)">
@@ -92,6 +95,17 @@
       <t-loading size="large" text="加载任务列表..." />
     </div>
 
+    <!-- 加载更多状态 -->
+    <div v-if="loadingMore" class="loading-more">
+      <t-loading size="small" text="加载更多..." />
+    </div>
+
+    <!-- 没有更多数据 -->
+    <div v-if="!loading && !loadingMore && taskList.length > 0 && !hasMore" class="no-more-data">
+      已加载全部 {{ total }} 条数据
+    </div>
+    </div>
+
     <!-- 详情模态框 -->
     <t-dialog v-model:visible="detailVisible" header="任务详情" width="680px" :footer="false" class="detail-dialog">
       <div v-if="currentTask" class="detail-content">
@@ -150,7 +164,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import request from '@/utils/request'
 import { MessagePlugin } from 'tdesign-vue-next'
@@ -201,9 +215,13 @@ interface LotsListRes {
   total: number
 }
 
+const PAGE_SIZE = 16
 const loading = ref(false)
+const loadingMore = ref(false)
 const total = ref(0)
+const currentPage = ref(1)
 const taskList = ref<LotItem[]>([])
+const hasMore = ref(true)
 
 const detailVisible = ref(false)
 const currentTask = ref<LotItem | null>(null)
@@ -218,6 +236,7 @@ const formatDate = (dateStr: string) => {
   if (!dateStr) return '-'
   const date = new Date(dateStr)
   return date.toLocaleDateString('zh-CN', {
+    year: 'numeric',
     month: '2-digit',
     day: '2-digit',
     hour: '2-digit',
@@ -225,6 +244,7 @@ const formatDate = (dateStr: string) => {
   })
 }
 
+// @ts-ignore
 const showTaskDetail = (task: LotItem) => {
   currentTask.value = task
   detailVisible.value = true
@@ -238,33 +258,70 @@ const goToInspection = (task: LotItem) => {
   })
 }
 
-const fetchLotsList = async () => {
+const fetchLotsList = async (isLoadMore = false) => {
   const params: LotsListReq = {
-    page: 1,
-    size: 50,
+    page: isLoadMore ? currentPage.value + 1 : 1,
+    size: PAGE_SIZE,
     startWorkDate: '',
     endWorkDate: '',
     type: 1,
     status: [1, 4]
   }
 
-  loading.value = true
+  if (isLoadMore) {
+    loadingMore.value = true
+  } else {
+    loading.value = true
+  }
+
   try {
     const res = await request.post('/api/v2/lots/list', params) as LotsListRes
-    taskList.value = res.list || []
+    const newList = res.list || []
+    if (isLoadMore) {
+      taskList.value = [...taskList.value, ...newList]
+      currentPage.value++
+    } else {
+      taskList.value = newList
+      currentPage.value = 1
+    }
     total.value = res.total || 0
+    hasMore.value = taskList.value.length < total.value
   } catch (e) {
-    taskList.value = []
-    total.value = 0
+    if (!isLoadMore) {
+      taskList.value = []
+      total.value = 0
+    }
     MessagePlugin.error('获取受入检查任务失败')
     console.error('fetchLotsList failed:', e)
   } finally {
     loading.value = false
+    loadingMore.value = false
+  }
+}
+
+// 监听滚动加载更多
+const scrollHandler = () => {
+  const scrollEl = document.querySelector('.scrollable-content')
+  if (!scrollEl) return
+  const { scrollTop, scrollHeight, clientHeight } = scrollEl
+  if (scrollTop + clientHeight >= scrollHeight - 100 && !loadingMore.value && hasMore.value) {
+    fetchLotsList(true)
   }
 }
 
 onMounted(() => {
   fetchLotsList()
+  const scrollEl = document.querySelector('.scrollable-content')
+  if (scrollEl) {
+    scrollEl.addEventListener('scroll', scrollHandler)
+  }
+})
+
+onUnmounted(() => {
+  const scrollEl = document.querySelector('.scrollable-content')
+  if (scrollEl) {
+    scrollEl.removeEventListener('scroll', scrollHandler)
+  }
 })
 </script>
 
@@ -275,12 +332,20 @@ onMounted(() => {
   flex-direction: column;
   background: var(--bg-page, #f5f7fa);
   padding: 16px;
-  overflow-y: auto;
+  overflow: hidden;
 }
 
-/* ========== 页面头部 ========== */
+/* ========== 页面头部（固定） ========== */
 .page-header {
-  margin-bottom: 20px;
+  flex-shrink: 0;
+  margin-bottom: 16px;
+}
+
+/* ========== 可滚动内容区域 ========== */
+.scrollable-content {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
 }
 
 .header-title {
@@ -345,7 +410,7 @@ onMounted(() => {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
   gap: 16px;
-  flex: 1;
+  padding-bottom: 16px;
 }
 
 .task-card {
@@ -491,9 +556,23 @@ onMounted(() => {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 80px 0;
+  min-height: 300px;
   text-align: center;
-  flex: 1;
+}
+
+/* ========== 加载更多 ========== */
+.loading-more {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.no-more-data {
+  text-align: center;
+  padding: 20px;
+  color: var(--text-hint, #999);
+  font-size: 13px;
 }
 
 .empty-icon {
